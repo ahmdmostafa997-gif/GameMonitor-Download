@@ -1,0 +1,239 @@
+<title>Game Monitor</title>
+<meta name="claude:search" content="Download page for Game Monitor, an Android app that shows FPS and CPU, GPU and battery temperature as a small floating overlay above games such as Mobile Legends. Has a download button for the APK, install steps in Arabic, requirements (Shizuku or root) and a support email. Dark gaming look in cyan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* Layout: one dark column, a hero with a fake game frame and a live-looking overlay, then facts in plain rows. */
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f17;
+    --panel: #121826;
+    --line: #1f2a3d;
+    --fg: #f2f5fa;
+    --muted: #9aa5b8;
+    --accent: #22d3ee;
+    --accent-ink: #04222a;
+    --warn: #fbbf24;
+    --ok: #34d399;
+    --font-body: "Cairo", system-ui, "Segoe UI", Tahoma, sans-serif;
+    --font-num: "Space Grotesk", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 48px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  a { color: var(--accent); }
+
+  /* hero */
+  .hero-band {
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding: calc(env(safe-area-inset-top, 0px) + 36px) max(16px, env(safe-area-inset-left, 0px)) 36px;
+    background:
+      radial-gradient(120% 90% at 85% 0%, rgba(34, 211, 238, 0.16), transparent 60%),
+      linear-gradient(180deg, #0e1524 0%, var(--bg) 100%);
+  }
+  h1 {
+    font-size: clamp(2.2rem, 9vw, 3.4rem);
+    line-height: 1.15;
+    margin: 0 0 8px;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .tag { color: var(--muted); margin: 0 0 24px; font-size: 1.1rem; text-wrap: balance; }
+
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 8;
+    max-width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(160deg, #16213a 0%, #0f1a2c 45%, #1b1030 100%);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .frame::after {
+    content: "";
+    position: absolute; inset: auto 0 0 0; height: 45%;
+    background: linear-gradient(0deg, rgba(0,0,0,.45), transparent);
+  }
+  .ov {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    direction: ltr;
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(8, 14, 24, 0.72);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 14px rgba(34, 211, 238, .35);
+    font-family: var(--font-num);
+    font-weight: 700;
+    font-size: clamp(11px, 3.2vw, 15px);
+    white-space: nowrap;
+  }
+  .ov b { color: var(--accent); font-weight: 700; }
+  .ov i { font-style: normal; color: var(--muted); }
+  .ov .x {
+    display: grid; place-items: center;
+    width: 1.6em; height: 1.6em;
+    border-radius: 50%;
+    border: 1.5px solid #ec4899;
+    color: #ec4899;
+    font-size: .9em;
+  }
+  .frame small {
+    position: absolute; right: 12px; bottom: 10px; z-index: 2;
+    color: var(--muted); font-size: 12px;
+  }
+
+  .cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 800;
+    font-size: 1.15rem;
+    text-decoration: none;
+    padding: 14px 28px;
+    border-radius: 12px;
+  }
+  .cta:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .meta { color: var(--muted); font-size: .9rem; margin: 12px 0 0; }
+
+  /* sections */
+  section { margin-top: 40px; }
+  h2 { font-size: 1.35rem; margin: 0 0 14px; font-weight: 800; }
+  .rows { display: grid; gap: 10px; }
+  .row {
+    display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: baseline;
+    padding: 14px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .row strong { color: var(--accent); font-weight: 600; }
+  .row span { min-width: 0; }
+
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ol.steps li {
+    counter-increment: s;
+    display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start;
+    padding: 12px 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  }
+  ol.steps li::before {
+    content: counter(s);
+    font-family: var(--font-num); font-weight: 700;
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .note {
+    border: 1px solid var(--warn);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--fg);
+    background: rgba(251, 191, 36, .08);
+  }
+  .mail {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    direction: ltr; justify-content: flex-end;
+  }
+  .mail code {
+    font-family: var(--font-num); font-size: 1rem;
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 8px 12px; border-radius: 10px; user-select: all;
+    overflow-wrap: anywhere; min-width: 0;
+  }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer;
+    background: transparent; color: var(--accent);
+    border: 1.5px solid var(--accent); border-radius: 10px; padding: 7px 14px;
+  }
+  footer { margin-top: 44px; color: var(--muted); font-size: .85rem; }
+
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>
+
+<div class="hero-band">
+  <div class="wrap" dir="rtl" lang="ar">
+    <h1>Game Monitor</h1>
+    <p class="tag">راقب الفريمات والحرارة فوق اللعبة وإنت بتلعب</p>
+
+    <div class="frame" aria-label="مثال لشكل الأوفرلاي فوق اللعبة">
+      <div class="ov"><span><i>FPS</i> <b>60</b></span><span><i>CPU</i> <b>54.5°C</b></span><span><i>BAT</i> <b>28.2°C</b></span><span class="x">X</span></div>
+      <small>مثال: الأوفرلاي فوق لعبة</small>
+    </div>
+
+    <a class="cta" id="dl" href="https://github.com/ahmdmostafa997-gif/GameMonitor-Download/releases/latest" rel="noopener">تحميل التطبيق <bdi>APK</bdi></a>
+    <p class="meta">مجاني. أندرويد 7 أو أحدث.</p>
+  </div>
+</div>
+
+<main class="wrap" dir="rtl" lang="ar">
+  <section>
+    <h2>بيعرض إيه؟</h2>
+    <div class="rows">
+      <div class="row"><strong>الفريمات</strong><span>رقم FPS الحي للعبة اللي شغالة.</span></div>
+      <div class="row"><strong>الحرارة</strong><span>حرارة المعالج والجرافيك والبطارية.</span></div>
+      <div class="row"><strong>الشكل</strong><span>خمسة أشكال للأوفرلاي، وتتحكم في حجم الخط واللون والشفافية.</span></div>
+      <div class="row"><strong>الخفة</strong><span>بيقف لما الشاشة تتقفل، وبيحدّث الأرقام كل ثانية بس.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>التثبيت</h2>
+    <ol class="steps">
+      <li><span>اضغط زرار التحميل وحمّل ملف الـ APK من صفحة GitHub.</span></li>
+      <li><span>افتح الملف. لو طلب منك السماح بالتثبيت من هذا المصدر، وافق.</span></li>
+      <li><span>افتح التطبيق وفعّل إذن "الظهور فوق التطبيقات الأخرى".</span></li>
+      <li><span>شغّل <b>Shizuku</b> (أو استخدم الروت) وفعّل "وضع الروت / Shizuku" من التطبيق.</span></li>
+      <li><span>اضغط "تفعيل" وافتح اللعبة.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>لازم تعرف</h2>
+    <div class="rows">
+      <div class="row"><strong>Shizuku أو روت</strong><span>قراءة الفريمات بتحتاج واحد منهم. من غيرهم هتظهر حرارة البطارية بس.</span></div>
+      <div class="row"><strong>تحذير التثبيت</strong><span>لأن التطبيق مش من متجر جوجل بلاي، ممكن يظهر تحذير Play Protect. اضغط "تثبيت على أي حال".</span></div>
+      <div class="row"><strong>الإعلانات</strong><span>في إعلان بانر صغير في شاشة الإعدادات بس، ومفيش إعلانات فوق اللعبة. إعلانات Unity قد تستخدم معرّف الإعلانات في جهازك.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>مشكلة أو اقتراح؟</h2>
+    <p>من داخل التطبيق اضغط "الإبلاغ عن مشكلة"، أو ابعت على الإيميل:</p>
+    <div class="mail">
+      <button type="button" id="cp">نسخ</button>
+      <code id="em">ahmdmostafa997@gmail.com</code>
+    </div>
+  </section>
+
+  <footer>Developed by Ahmed Mostafa</footer>
+</main>
+
+<script>
+  (function () {
+    var b = document.getElementById("cp"), t = document.getElementById("em");
+    b.addEventListener("click", function () {
+      function sel() {
+        var r = document.createRange(); r.selectNodeContents(t);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      }
+      try {
+        navigator.clipboard.writeText(t.textContent).then(function () { b.textContent = "اتنسخ"; }, sel);
+      } catch (e) { sel(); }
+    });
+  })();
+</script>
